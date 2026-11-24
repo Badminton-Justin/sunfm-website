@@ -188,12 +188,13 @@ export const categoryHubs: Record<string, CategoryHub> = {
         ],
       },
       {
-        heading: "Stress and training",
+        heading: "Stress, mood and the brain",
         blurb:
-          "How to read a stressful week and adjust your training to it, and why lifting can be one of the better ways to manage stress.",
+          "How to read a stressful week and adjust your training to it, why lifting can be one of the better ways to manage stress, and what the trials show about lifting and your brain.",
         slugs: [
           "when-work-stress-should-change-how-you-train",
           "personal-training-for-stress-relief-bay-area",
+          "does-lifting-weights-help-your-brain-after-40",
         ],
       },
     ],
