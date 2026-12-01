@@ -198,6 +198,12 @@ export const categoryHubs: Record<string, CategoryHub> = {
           "does-lifting-weights-help-your-brain-after-40",
         ],
       },
+      {
+        heading: "Heart and blood pressure",
+        blurb:
+          "What strength training does for blood pressure, why isometric holds like the wall sit did so well in the research, and how to lift safely when your numbers are high.",
+        slugs: ["does-strength-training-lower-blood-pressure"],
+      },
     ],
   },
 };
