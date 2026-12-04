@@ -204,6 +204,12 @@ export const categoryHubs: Record<string, CategoryHub> = {
           "What strength training does for blood pressure, why isometric holds like the wall sit did so well in the research, and how to lift safely when your numbers are high.",
         slugs: ["does-strength-training-lower-blood-pressure"],
       },
+      {
+        heading: "Menopause and midlife",
+        blurb:
+          "What the trials show about strength training through perimenopause and menopause, when heavier loads matter, and how to build up to them safely.",
+        slugs: ["strength-training-through-menopause-do-you-need-to-lift-heavy"],
+      },
     ],
   },
 };
