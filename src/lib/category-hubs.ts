@@ -182,9 +182,10 @@ export const categoryHubs: Record<string, CategoryHub> = {
       {
         heading: "Recovery: sleep, alcohol and recovery tools",
         blurb:
-          "What actually speeds recovery after 40, what slows it, and how to time cold plunges and saunas so they help.",
+          "What actually speeds recovery after 40, what slows it, whether lifting helps you sleep, and how to time cold plunges and saunas so they help.",
         slugs: [
           "sleep-and-muscle-recovery-for-strength-training-over-30",
+          "does-strength-training-improve-sleep",
           "alcohol-and-muscle-recovery-after-40",
           "recovery-tools-cold-plunge-sauna-massage-gun-after-40",
         ],
