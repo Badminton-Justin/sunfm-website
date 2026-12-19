@@ -203,10 +203,11 @@ export const categoryHubs: Record<string, CategoryHub> = {
       {
         heading: "Heart and metabolic health",
         blurb:
-          "What strength training does for blood pressure and blood sugar, why isometric holds like the wall sit did so well in the research, and how to lift safely when your numbers are high.",
+          "What strength training does for blood pressure, blood sugar and cholesterol, why isometric holds like the wall sit did so well in the research, and how to lift safely when your numbers are high.",
         slugs: [
           "does-strength-training-lower-blood-pressure",
           "does-strength-training-lower-blood-sugar",
+          "does-strength-training-lower-cholesterol",
         ],
       },
       {
