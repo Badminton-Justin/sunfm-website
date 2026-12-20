@@ -374,12 +374,18 @@ export default function StartLanding({
   themeKey,
   deferFields = false,
   priceFaqVariant,
+  formFirstVariant,
 }: {
   themeKey?: string;
   deferFields?: boolean;
   priceFaqVariant?: string;
+  formFirstVariant?: string;
 }) {
   const theme = resolveTheme(themeKey);
+  // Experiment "start-form-first" (assigned in page.tsx, phones only): the
+  // badges and founder line move below the form, so the form comes right
+  // after the headline. Desktop layout is the same in both versions.
+  const formFirst = formFirstVariant === "form_first";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -433,6 +439,17 @@ export default function StartLanding({
       window.removeEventListener("pointerup", refocus, true);
     };
   }, [fieldsLive]);
+
+  // Record the exposure with the layout the server rendered, so PostHog's
+  // experiment results count each visitor under the version they saw.
+  useEffect(() => {
+    if (!formFirstVariant || !posthog.__loaded) return;
+    posthog.register({ "$feature/start-form-first": formFirstVariant });
+    posthog.capture("$feature_flag_called", {
+      $feature_flag: "start-form-first",
+      $feature_flag_response: formFirstVariant,
+    });
+  }, [formFirstVariant]);
 
   useEffect(() => {
     attributionRef.current = captureAttribution();
@@ -612,6 +629,41 @@ export default function StartLanding({
   const inputClasses =
     "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#CB4538]/40 focus:border-[#CB4538]/60 transition-all";
 
+  const trustBlock = (
+    <>
+      {/* Trust pills */}
+      <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6 sm:mb-8 text-sm">
+        <div className="flex items-center gap-2 bg-white border border-black/5 rounded-full px-4 py-2">
+          <div className="flex gap-0.5">{[...Array(5)].map((_, i) => <span key={i}>{STAR}</span>)}</div>
+          <span className="text-gray-700 font-medium">107 reviews</span>
+        </div>
+        <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
+          13,000+ sessions
+        </div>
+        <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
+          ACE-certified
+        </div>
+        <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
+          Mobility-first
+        </div>
+      </div>
+
+      {/* Founder line */}
+      <div className="flex items-center gap-3 text-sm text-gray-600">
+        <Image
+          src="/images/jeffrey-sun-avatar.jpg"
+          alt="Jeffrey Sun"
+          width={40}
+          height={40}
+          className="w-10 h-10 rounded-full object-cover"
+        />
+        <span>
+          Founded by <strong className="text-[#1a1a1a]">Jeffrey Sun</strong>, ACE-certified personal trainer
+        </span>
+      </div>
+    </>
+  );
+
   return (
     <div className="min-h-screen bg-[#F5F2ED]">
       <LaunchBanner />
@@ -672,36 +724,7 @@ export default function StartLanding({
                 {theme.subhead}
               </p>
 
-              {/* Trust pills */}
-              <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-6 sm:mb-8 text-sm">
-                <div className="flex items-center gap-2 bg-white border border-black/5 rounded-full px-4 py-2">
-                  <div className="flex gap-0.5">{[...Array(5)].map((_, i) => <span key={i}>{STAR}</span>)}</div>
-                  <span className="text-gray-700 font-medium">107 reviews</span>
-                </div>
-                <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
-                  13,000+ sessions
-                </div>
-                <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
-                  ACE-certified
-                </div>
-                <div className="bg-white border border-black/5 rounded-full px-4 py-2 text-gray-700 font-medium">
-                  Mobility-first
-                </div>
-              </div>
-
-              {/* Founder line */}
-              <div className="flex items-center gap-3 text-sm text-gray-600">
-                <Image
-                  src="/images/jeffrey-sun-avatar.jpg"
-                  alt="Jeffrey Sun"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 rounded-full object-cover"
-                />
-                <span>
-                  Founded by <strong className="text-[#1a1a1a]">Jeffrey Sun</strong>, ACE-certified personal trainer
-                </span>
-              </div>
+              <div className={formFirst ? "hidden lg:block" : undefined}>{trustBlock}</div>
 
               {/* Studio photos beside the form on desktop. On mobile the copy
                   column sits above the form, so the strip moves below it. */}
@@ -906,6 +929,8 @@ export default function StartLanding({
                 </>
               )}
             </div>
+
+            {formFirst && <div className="lg:hidden">{trustBlock}</div>}
 
             <StudioStrip
               photos={START_STUDIO_PHOTOS}
