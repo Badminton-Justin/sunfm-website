@@ -131,7 +131,7 @@ export default function ComingSoonPage() {
         {/* Social Links */}
         <div className="flex items-center justify-center gap-4 mb-16">
           <a
-            href="https://www.instagram.com/jeffsunfitness/"
+            href="https://www.instagram.com/sunfunctionalmovement/"
             target="_blank"
             rel="noopener noreferrer"
             className="w-12 h-12 bg-black text-white rounded-full flex items-center justify-center hover:bg-[#CB4538] transition-colors"

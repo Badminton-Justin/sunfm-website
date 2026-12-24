@@ -251,7 +251,7 @@ export default function Testimonials() {
                 Google
               </TrackedLink>
               <TrackedLink
-                href="https://www.instagram.com/jeffsunfitness/"
+                href="https://www.instagram.com/sunfunctionalmovement/"
                 platform="instagram"
                 section="testimonials"
                 target="_blank"

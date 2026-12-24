@@ -185,7 +185,7 @@ export default async function ArticlePage({ params }: Props) {
       url: "https://www.sunfm.fitness/team/jeffrey-sun",
       jobTitle: "ACE-Certified Personal Trainer",
       sameAs: [
-        "https://www.instagram.com/jeffsunfitness/",
+        "https://www.instagram.com/sunfunctionalmovement/",
         "https://www.yelp.com/biz/sun-functional-movement-san-jose",
         "https://maps.app.goo.gl/LjyryqUBDdHvsxom6",
         "https://www.linkedin.com/company/sun-functional-movement",
@@ -201,7 +201,7 @@ export default async function ArticlePage({ params }: Props) {
         height: 512,
       },
       sameAs: [
-        "https://www.instagram.com/jeffsunfitness/",
+        "https://www.instagram.com/sunfunctionalmovement/",
         "https://www.yelp.com/biz/sun-functional-movement-san-jose",
         "https://maps.app.goo.gl/LjyryqUBDdHvsxom6",
         "https://www.linkedin.com/company/sun-functional-movement",

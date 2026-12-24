@@ -60,7 +60,7 @@ export const coaches: Coach[] = [
     degree: "B.S. Human Biology",
     certification: "ACE Certified Personal Trainer",
     sameAs: [
-      "https://www.instagram.com/jeffsunfitness/",
+      "https://www.instagram.com/sunfunctionalmovement/",
       "https://www.linkedin.com/company/sun-functional-movement",
     ],
   },

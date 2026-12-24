@@ -84,7 +84,7 @@ const localBusinessSchema = {
     bestRating: "5",
   },
   sameAs: [
-    "https://www.instagram.com/jeffsunfitness/",
+    "https://www.instagram.com/sunfunctionalmovement/",
     "https://www.yelp.com/biz/sun-functional-movement-san-jose",
     "https://maps.app.goo.gl/LjyryqUBDdHvsxom6",
     "https://www.linkedin.com/company/sun-functional-movement",

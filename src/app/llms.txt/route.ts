@@ -39,7 +39,7 @@ const HEADER = [
   "## Contact",
   "- Website: https://www.sunfm.fitness",
   "- Email: jeff@sunfm.fitness",
-  "- Instagram: https://www.instagram.com/jeffsunfitness/",
+  "- Instagram: https://www.instagram.com/sunfunctionalmovement/",
   "- Yelp: https://www.yelp.com/biz/sun-functional-movement-san-jose",
   "",
   "## Tools",
