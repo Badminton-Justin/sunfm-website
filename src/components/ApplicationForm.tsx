@@ -161,6 +161,8 @@ export default function ApplicationForm() {
     "Google Search",
     "Yelp",
     "Instagram",
+    "YouTube",
+    "TikTok",
     "Friend/Family Referral",
     "Other",
   ];
