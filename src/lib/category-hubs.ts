@@ -130,6 +130,7 @@ export const categoryHubs: Record<string, CategoryHub> = {
           "dumbbell-home-strength-program-after-40",
           "when-to-take-a-deload-week",
           "what-to-do-on-rest-days-strength-training",
+          "how-long-does-it-take-to-lose-muscle-after-40",
           "how-to-return-to-strength-training-after-a-break",
           "return-to-running-after-40-readiness-tests",
           "pickleball-tennis-golf-injury-prevention-return-to-sport-after-40",
