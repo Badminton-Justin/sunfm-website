@@ -143,7 +143,7 @@ const jobPosting = {
   "@context": "https://schema.org",
   "@type": "JobPosting",
   title: "Personal Trainer",
-  description: `<p>Sun Functional Movement is hiring personal trainers for our functional fitness studio in San Jose. All coaching is 1-on-1. Most of our clients are busy professionals between 30 and 60. Hours are flexible, part time or full time. We train you, and coach education is ongoing.</p><p>What you'll do:</p><ul>${duties
+  description: `<p>Sun Functional Movement is hiring personal trainers for our functional fitness studio in San Jose. All coaching is 1-on-1. Most of our clients are busy professionals between 20 and 65. Hours are flexible, part time or full time. We train you, and coach education is ongoing.</p><p>What you'll do:</p><ul>${duties
     .map((d) => `<li>${d.title}: ${d.text}</li>`)
     .join("")}</ul><p>What we're looking for:</p><ul>${requirements
     .map((r) => `<li>${r.title}${r.tag ? ` (${r.tag.toLowerCase()})` : ""}: ${r.text}</li>`)
@@ -234,7 +234,7 @@ export default function TeamPage() {
             <div>
               <h2 className={h2}>Meet your next client</h2>
               <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#55524a]">
-                They’re somewhere between 30 and 60, with a busy job and a chair they sit in too much.
+                They’re somewhere between 20 and 65, with a busy job and a chair they sit in too much.
                 Their back is stiff. One knee complains on the stairs.
               </p>
               <p className="mt-4 max-w-lg text-lg leading-relaxed text-[#55524a]">
