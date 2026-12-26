@@ -13,6 +13,9 @@ const option =
   "flex min-h-[46px] cursor-pointer items-center gap-2 rounded-full border border-[#aaa595] px-4 py-2 font-medium has-checked:border-[#1a1a1a] has-checked:bg-[#FFD140]";
 const optionInput = "h-[17px] w-[17px] accent-[#1a1a1a]";
 
+// Vercel rejects requests over 4.5 MB. Keep in step with the API route.
+const MAX_RESUME_BYTES = 4 * 1024 * 1024;
+
 const schedules = ["Full time", "Part time", "Either"];
 const times = ["Mornings", "Midday", "Evenings", "Weekends"];
 const cprAnswers = ["Yes", "Not right now"];
@@ -30,6 +33,7 @@ const sources = [
 
 export default function CoachApplicationForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [serverMessage, setServerMessage] = useState("");
   const sentRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,12 +45,13 @@ export default function CoachApplicationForm() {
     if (status === "sending") return;
     const data = new FormData(e.currentTarget);
     setStatus("sending");
+    setServerMessage("");
     try {
-      const response = await fetch("/api/coach-application", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...Object.fromEntries(data), times: data.getAll("times") }),
-      });
+      const response = await fetch("/api/coach-application", { method: "POST", body: data });
+      if (response.status === 400) {
+        const { error } = await response.json();
+        setServerMessage(error);
+      }
       if (!response.ok) throw new Error(`Status ${response.status}`);
       setStatus("sent");
       // Named apart from the client form's events so ad conversions never count it.
@@ -150,9 +155,22 @@ export default function CoachApplicationForm() {
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="coach-resume" className={label}>
-          Resume or LinkedIn link <span className={hint}>Optional</span>
+          Resume <span className={hint}>Optional. PDF or Word, up to 4 MB.</span>
         </label>
-        <input id="coach-resume" name="resume" inputMode="url" autoCapitalize="none" maxLength={500} className={field} />
+        <input
+          id="coach-resume"
+          name="resume"
+          type="file"
+          accept=".pdf,.doc,.docx"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.setCustomValidity(
+              file && file.size > MAX_RESUME_BYTES ? "This file is over 4 MB. Please choose a smaller one." : ""
+            );
+            e.target.reportValidity();
+          }}
+          className={`${field} cursor-pointer py-2! pl-2! file:mr-3 file:min-h-8 file:cursor-pointer file:rounded-md file:border-0 file:bg-[#EEEADA] file:px-4 file:py-1.5 file:font-semibold file:text-[#1a1a1a]`}
+        />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="coach-heard" className={label}>Where did you hear about us?</label>
@@ -169,7 +187,8 @@ export default function CoachApplicationForm() {
         </button>
         <p role="alert" className="mt-4 font-medium text-[#CB4538] empty:hidden">
           {status === "error" &&
-            "That didn’t send. Please try again, or email your application to jeff@sunfm.fitness."}
+            (serverMessage ||
+              "That didn’t send. Please try again, or email your application to jeff@sunfm.fitness.")}
         </p>
       </div>
     </form>

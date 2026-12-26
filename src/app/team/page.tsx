@@ -121,10 +121,22 @@ const training = [
 ];
 
 const facts = [
-  { label: "Hours", value: "Flexible, part time or full time" },
-  { label: "Coaching", value: "1-on-1 personal training" },
-  { label: "Where", value: "1401 Parkmoor Ave, San Jose" },
-  { label: "Required", value: "Certification, CPR/AED and bachelor’s degree" },
+  {
+    title: "Flexible hours",
+    text: "Part time or full time. Tell us when you can work, and we’ll start there.",
+  },
+  {
+    title: "1-on-1 coaching",
+    text: "One client at a time, so you can give every rep your attention.",
+  },
+  {
+    title: "Ongoing training",
+    text: "We teach you how we coach, and coach education continues after that.",
+  },
+  {
+    title: "A full studio",
+    text: "Squat racks, cables, free weights and a turf lane on Parkmoor Ave in San Jose.",
+  },
 ];
 
 const jobPosting = {
@@ -204,16 +216,16 @@ export default function TeamPage() {
           </div>
         </section>
 
-        {/* Key facts */}
+        {/* Why work here */}
         <section className="bg-[#FFD140]">
-          <dl className={`${container} grid grid-cols-2 gap-6 py-8 lg:grid-cols-4`}>
+          <ul className={`${container} grid gap-x-10 gap-y-8 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:py-14`}>
             {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt className="text-[15px]">{fact.label}</dt>
-                <dd className="mt-1 text-lg font-bold leading-snug">{fact.value}</dd>
-              </div>
+              <li key={fact.title}>
+                <p className="font-display text-[1.75rem] leading-tight">{fact.title}</p>
+                <p className="mt-2 leading-relaxed">{fact.text}</p>
+              </li>
             ))}
-          </dl>
+          </ul>
         </section>
 
         {/* The job */}

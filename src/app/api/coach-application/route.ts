@@ -22,18 +22,38 @@ function clean(value: unknown): string {
     : "";
 }
 
-function cleanList(value: unknown): string {
-  return Array.isArray(value) ? value.slice(0, 10).map(clean).filter(Boolean).join(", ") : "";
+// The resume is emailed on to the team, so check the contents match the type and
+// not just the name. Returns null when it isn't a PDF or Word file.
+const RESUME_TYPES = [
+  { ext: "pdf", contentType: "application/pdf", magic: "25504446" },
+  { ext: "doc", contentType: "application/msword", magic: "d0cf11e0" },
+  {
+    ext: "docx",
+    contentType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    magic: "504b0304",
+  },
+];
+const MAX_RESUME_BYTES = 4 * 1024 * 1024;
+
+async function readResume(file: File, applicant: string) {
+  if (file.size > MAX_RESUME_BYTES) return null;
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  const type = RESUME_TYPES.find((t) => t.ext === ext);
+  if (!type) return null;
+  const content = Buffer.from(await file.arrayBuffer());
+  if (!content.subarray(0, 4).toString("hex").startsWith(type.magic)) return null;
+  const safeName = applicant.replace(/[^\p{L}\p{N} .'-]/gu, "").slice(0, 80);
+  return { filename: `Resume - ${safeName}.${ext}`, content, contentType: type.contentType };
 }
 
 export async function POST(request: Request) {
-  let body: Record<string, unknown>;
+  let form: FormData;
   try {
-    body = await request.json();
-    if (!body || typeof body !== "object") throw new Error("not an object");
+    form = await request.formData();
   } catch {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
+  const body = Object.fromEntries(form);
 
   // Hidden field people never see. Answer bots as if it worked.
   if (clean(body.website)) {
@@ -59,6 +79,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid email" }, { status: 400 });
   }
 
+  // Browsers send an empty file when none was chosen.
+  const upload = form.get("resume");
+  const hasResume = upload instanceof File && upload.size > 0;
+  const resume = hasResume ? await readResume(upload, name) : null;
+  if (hasResume && !resume) {
+    return NextResponse.json(
+      { error: "Please upload your resume as a PDF or Word file under 4 MB." },
+      { status: 400 }
+    );
+  }
+
   const recipients = process.env.NOTIFICATION_EMAILS;
   try {
     if (!recipients) throw new Error("NOTIFICATION_EMAILS is not set");
@@ -79,15 +110,16 @@ CPR/AED current: ${cpr}
 Bachelor's degree: ${degree}
 Experience: ${experience}
 Looking for: ${schedule}
-Available: ${cleanList(body.times) || "Not provided"}
+Available: ${form.getAll("times").slice(0, 10).map(clean).filter(Boolean).join(", ") || "Not provided"}
 
 Coaching video: ${video}
-Resume or LinkedIn: ${clean(body.resume) || "Not provided"}
+Resume: ${resume ? "attached" : "Not provided"}
 
 How they heard about us: ${heard}
 
 Reply to this email to write back to them.
       `.trim(),
+      attachments: resume ? [resume] : [],
     });
   } catch (error) {
     // Email is the only copy, so tell the applicant instead of losing it.
