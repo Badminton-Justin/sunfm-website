@@ -7,11 +7,7 @@ import StartLanding from "./StartLanding";
 // PostHog distinct_id. Any failure or slowness falls back to the current copy,
 // and an inactive flag returns no variant.
 //   start-price-faq: the answer to "How much does training cost?"
-//   start-form-first: on phones, the form right after the headline (phones
-//     only, since desktop already shows the form beside the copy; visits with
-//     ?t= keep their ad-group page and stay out)
 const PRICE_FAQ_FLAG = "start-price-faq";
-const FORM_FIRST_FLAG = "start-form-first";
 
 async function getFlagVariants(
   distinctId: string | null,
@@ -93,9 +89,7 @@ export default async function StartPage({
   const requestHeaders = await headers();
   const userAgent = requestHeaders.get("user-agent") ?? "";
   const metaInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(userAgent);
-  const phone = /iPhone|iPod|Android.*Mobile|Mobi/i.test(userAgent);
-  const flagKeys = phone && !t ? [PRICE_FAQ_FLAG, FORM_FIRST_FLAG] : [PRICE_FAQ_FLAG];
-  const variants = await getFlagVariants(requestHeaders.get("x-ph-distinct-id"), flagKeys);
+  const variants = await getFlagVariants(requestHeaders.get("x-ph-distinct-id"), [PRICE_FAQ_FLAG]);
 
   return (
     <>
@@ -107,7 +101,6 @@ export default async function StartPage({
         themeKey={t}
         deferFields={metaInAppBrowser}
         priceFaqVariant={variants[PRICE_FAQ_FLAG]}
-        formFirstVariant={variants[FORM_FIRST_FLAG]}
       />
     </>
   );

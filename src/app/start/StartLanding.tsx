@@ -374,18 +374,12 @@ export default function StartLanding({
   themeKey,
   deferFields = false,
   priceFaqVariant,
-  formFirstVariant,
 }: {
   themeKey?: string;
   deferFields?: boolean;
   priceFaqVariant?: string;
-  formFirstVariant?: string;
 }) {
   const theme = resolveTheme(themeKey);
-  // Experiment "start-form-first" (assigned in page.tsx, phones only): the
-  // badges and founder line move below the form, so the form comes right
-  // after the headline. Desktop layout is the same in both versions.
-  const formFirst = formFirstVariant === "form_first";
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -439,17 +433,6 @@ export default function StartLanding({
       window.removeEventListener("pointerup", refocus, true);
     };
   }, [fieldsLive]);
-
-  // Record the exposure with the layout the server rendered, so PostHog's
-  // experiment results count each visitor under the version they saw.
-  useEffect(() => {
-    if (!formFirstVariant || !posthog.__loaded) return;
-    posthog.register({ "$feature/start-form-first": formFirstVariant });
-    posthog.capture("$feature_flag_called", {
-      $feature_flag: "start-form-first",
-      $feature_flag_response: formFirstVariant,
-    });
-  }, [formFirstVariant]);
 
   useEffect(() => {
     attributionRef.current = captureAttribution();
@@ -629,6 +612,8 @@ export default function StartLanding({
   const inputClasses =
     "w-full px-4 py-3 bg-white border border-gray-300 rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#CB4538]/40 focus:border-[#CB4538]/60 transition-all";
 
+  // Beside the form on desktop. On phones it sits below the form, so the form
+  // comes right after the headline.
   const trustBlock = (
     <>
       {/* Trust pills */}
@@ -724,7 +709,7 @@ export default function StartLanding({
                 {theme.subhead}
               </p>
 
-              <div className={formFirst ? "hidden lg:block" : undefined}>{trustBlock}</div>
+              <div className="hidden lg:block">{trustBlock}</div>
 
               {/* Studio photos beside the form on desktop. On mobile the copy
                   column sits above the form, so the strip moves below it. */}
@@ -930,7 +915,7 @@ export default function StartLanding({
               )}
             </div>
 
-            {formFirst && <div className="lg:hidden">{trustBlock}</div>}
+            <div className="lg:hidden">{trustBlock}</div>
 
             <StudioStrip
               photos={START_STUDIO_PHOTOS}
