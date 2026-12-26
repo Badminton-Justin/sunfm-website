@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { trackMetaApplication } from "@/lib/meta-pixel";
 
 const field =
   "min-h-[50px] w-full rounded-[10px] border border-[#aaa595] bg-white px-3.5 py-2.5 text-base text-[#1a1a1a]";
@@ -31,7 +32,32 @@ const sources = [
   "Somewhere else",
 ];
 
-export default function CoachApplicationForm() {
+// Shared by the real form and its stand-in so the two never drift apart.
+const copy = {
+  cert: "Your certification",
+  certHint: "For example, NASM, ACE, ACSM, NSCA or ISSA",
+  degree: "Your bachelor’s degree",
+  degreeHint: "Major and school",
+  cpr: "Is your CPR/AED certification current?",
+  experience: "Experience",
+  experienceHint: "In a gym, studio or sports performance setting",
+  schedule: "What are you looking for?",
+  times: "When can you work?",
+  video: "Link to your 60-second video",
+  videoHint: "YouTube, Google Drive or Instagram all work. Make sure anyone with the link can watch.",
+  resume: "Resume",
+  resumeHint: "Optional. PDF or Word, up to 4 MB.",
+  heard: "Where did you hear about us?",
+};
+
+// Instagram and Facebook's in-app browser jumps ad visitors down to the first
+// form field on the page. When deferFields is set, the form first renders plain
+// boxes with the same labels and sizes but no form controls for autofill to
+// find, and the first press swaps the real fields in. Same fix as FormPreview
+// in start/StartLanding.tsx, which explains the timing.
+export default function CoachApplicationForm({ deferFields = false }: { deferFields?: boolean }) {
+  const [live, setLive] = useState(!deferFields);
+  const pendingFocus = useRef<string | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [serverMessage, setServerMessage] = useState("");
   const sentRef = useRef<HTMLDivElement>(null);
@@ -39,6 +65,28 @@ export default function CoachApplicationForm() {
   useEffect(() => {
     if (status === "sent") sentRef.current?.focus();
   }, [status]);
+
+  const activate = (fieldId?: string) => {
+    if (fieldId) pendingFocus.current = fieldId;
+    setLive(true);
+  };
+
+  // Focus the real field that replaced the pressed box, during the press (iOS
+  // needs that to open the keyboard) and again once the press ends.
+  useLayoutEffect(() => {
+    if (!live || !pendingFocus.current) return;
+    const el = document.getElementById(pendingFocus.current);
+    pendingFocus.current = null;
+    if (!el) return;
+    el.focus();
+    const refocus = () => el.focus();
+    window.addEventListener("pointerup", refocus, { once: true, capture: true });
+    const t = setTimeout(() => window.removeEventListener("pointerup", refocus, true), 1500);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("pointerup", refocus, true);
+    };
+  }, [live]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,6 +104,7 @@ export default function CoachApplicationForm() {
       setStatus("sent");
       // Named apart from the client form's events so ad conversions never count it.
       trackEvent("coach_application_submit", { heard_from: String(data.get("heard")) });
+      trackMetaApplication();
     } catch {
       setStatus("error");
     }
@@ -66,6 +115,66 @@ export default function CoachApplicationForm() {
       <div ref={sentRef} tabIndex={-1} className="self-start rounded-2xl bg-[#FFD140] p-8 outline-none">
         <h3 className="text-xl font-bold">Thanks, we got your application.</h3>
         <p className="mt-2">Jeff will watch your video and get back to you.</p>
+      </div>
+    );
+  }
+
+  if (!live) {
+    const box = (id: string, title: string, note = "", text = "", wide = true) => (
+      <div className={wide ? "sm:col-span-2" : undefined}>
+        <div className={label}>
+          {title} {note && <span className={hint}>{note}</span>}
+        </div>
+        <div
+          role="textbox"
+          aria-label={title}
+          tabIndex={0}
+          data-field={id}
+          onFocus={() => activate(id)}
+          className={`${text === "Choose one" ? select : field} flex cursor-text items-center`}
+        >
+          {text}
+        </div>
+      </div>
+    );
+    const choices = (title: string, items: string[], round = true) => (
+      <div className="sm:col-span-2">
+        <div className={label}>{title}</div>
+        <div className="flex flex-wrap gap-2.5">
+          {items.map((x) => (
+            <div key={x} role="button" tabIndex={0} onFocus={() => activate()} className={option}>
+              <span className={`h-[17px] w-[17px] border border-[#767676] bg-white ${round ? "rounded-full" : "rounded-[3px]"}`} />
+              {x}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+    return (
+      <div
+        className="relative grid gap-5 sm:grid-cols-2"
+        onPointerDown={(e) =>
+          activate((e.target as HTMLElement).closest("[data-field]")?.getAttribute("data-field") ?? undefined)
+        }
+      >
+        {box("coach-name", "Name", "", "", false)}
+        {box("coach-phone", "Phone", "", "", false)}
+        {box("coach-email", "Email")}
+        {box("coach-cert", copy.cert, copy.certHint)}
+        {box("coach-degree", copy.degree, copy.degreeHint)}
+        {choices(copy.cpr, cprAnswers)}
+        {box("coach-experience", copy.experience, copy.experienceHint, "Choose one")}
+        {choices(copy.schedule, schedules)}
+        {choices(copy.times, times, false)}
+        {box("coach-video", copy.video, copy.videoHint)}
+        {box("coach-resume", copy.resume, copy.resumeHint, "Choose File")}
+        {box("coach-heard", copy.heard, "", "Choose one")}
+        <div className="sm:col-span-2">
+          <button type="button" onClick={() => activate("coach-name")} className="btn-primary w-full cursor-pointer sm:w-auto">
+            Send application
+          </button>
+          <p className="mt-4 empty:hidden" />
+        </div>
       </div>
     );
   }
@@ -92,18 +201,18 @@ export default function CoachApplicationForm() {
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="coach-cert" className={label}>
-          Your certification <span className={hint}>For example, NASM, ACE, ACSM, NSCA or ISSA</span>
+          {copy.cert} <span className={hint}>{copy.certHint}</span>
         </label>
         <input id="coach-cert" name="certification" maxLength={300} required className={field} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="coach-degree" className={label}>
-          Your bachelor’s degree <span className={hint}>Major and school</span>
+          {copy.degree} <span className={hint}>{copy.degreeHint}</span>
         </label>
         <input id="coach-degree" name="degree" maxLength={300} required className={field} />
       </div>
       <fieldset className="sm:col-span-2">
-        <legend className={label}>Is your CPR/AED certification current?</legend>
+        <legend className={label}>{copy.cpr}</legend>
         <div className="flex flex-wrap gap-2.5">
           {cprAnswers.map((c) => (
             <label key={c} className={option}>
@@ -115,7 +224,7 @@ export default function CoachApplicationForm() {
       </fieldset>
       <div className="sm:col-span-2">
         <label htmlFor="coach-experience" className={label}>
-          Experience <span className={hint}>In a gym, studio or sports performance setting</span>
+          {copy.experience} <span className={hint}>{copy.experienceHint}</span>
         </label>
         <select id="coach-experience" name="experience" required defaultValue="" className={select}>
           <option value="" disabled>Choose one</option>
@@ -125,7 +234,7 @@ export default function CoachApplicationForm() {
         </select>
       </div>
       <fieldset className="sm:col-span-2">
-        <legend className={label}>What are you looking for?</legend>
+        <legend className={label}>{copy.schedule}</legend>
         <div className="flex flex-wrap gap-2.5">
           {schedules.map((s) => (
             <label key={s} className={option}>
@@ -136,7 +245,7 @@ export default function CoachApplicationForm() {
         </div>
       </fieldset>
       <fieldset className="sm:col-span-2">
-        <legend className={label}>When can you work?</legend>
+        <legend className={label}>{copy.times}</legend>
         <div className="flex flex-wrap gap-2.5">
           {times.map((t) => (
             <label key={t} className={option}>
@@ -148,14 +257,14 @@ export default function CoachApplicationForm() {
       </fieldset>
       <div className="sm:col-span-2">
         <label htmlFor="coach-video" className={label}>
-          Link to your 60-second video{" "}
-          <span className={hint}>YouTube, Google Drive or Instagram all work. Make sure anyone with the link can watch.</span>
+          {copy.video}{" "}
+          <span className={hint}>{copy.videoHint}</span>
         </label>
         <input id="coach-video" name="video" inputMode="url" autoCapitalize="none" maxLength={500} required className={field} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="coach-resume" className={label}>
-          Resume <span className={hint}>Optional. PDF or Word, up to 4 MB.</span>
+          {copy.resume} <span className={hint}>{copy.resumeHint}</span>
         </label>
         <input
           id="coach-resume"
@@ -173,7 +282,7 @@ export default function CoachApplicationForm() {
         />
       </div>
       <div className="sm:col-span-2">
-        <label htmlFor="coach-heard" className={label}>Where did you hear about us?</label>
+        <label htmlFor="coach-heard" className={label}>{copy.heard}</label>
         <select id="coach-heard" name="heard" required defaultValue="" className={select}>
           <option value="" disabled>Choose one</option>
           {sources.map((s) => (

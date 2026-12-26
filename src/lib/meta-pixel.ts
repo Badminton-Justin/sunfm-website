@@ -38,3 +38,13 @@ export function trackMetaLead(email: string, phone: string, name: string) {
   window.fbq("init", META_PIXEL_ID, userData);
   window.fbq("track", "Lead");
 }
+
+/**
+ * Fires Meta's standard SubmitApplication event for a trainer job application.
+ * Never send Lead here: client ads optimise for Lead, and job applicants would
+ * teach Meta to find the wrong people. No applicant details are sent either.
+ */
+export function trackMetaApplication() {
+  if (typeof window === "undefined") return;
+  window.fbq?.("track", "SubmitApplication");
+}

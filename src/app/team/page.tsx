@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import Footer from "@/components/Footer";
@@ -175,7 +176,11 @@ const h2 = "font-display text-4xl md:text-5xl leading-[1.05] tracking-tight text
 const applyButton =
   "inline-block rounded-full bg-[#FFD140] px-9 py-4 font-semibold text-[#1a1a1a] transition-colors hover:bg-[#f0c430]";
 
-export default function TeamPage() {
+export default async function TeamPage() {
+  // Read here so the first HTML an ad visitor gets already has no form fields.
+  const userAgent = (await headers()).get("user-agent") ?? "";
+  const metaInAppBrowser = /Instagram|FBAN|FBAV|FB_IAB|FBIOS/i.test(userAgent);
+
   return (
     <>
       <script
@@ -372,7 +377,7 @@ export default function TeamPage() {
                 </li>
               </ol>
             </div>
-            <CoachApplicationForm />
+            <CoachApplicationForm deferFields={metaInAppBrowser} />
           </div>
         </section>
       </main>
