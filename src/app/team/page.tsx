@@ -10,7 +10,7 @@ import { studioPhotos } from "@/lib/studio";
 
 // The team page doubles as the hiring page while we're hiring. When the job is
 // filled, remove jobPosting (Google lists the job from it), the hiring sections,
-// and "(We're Hiring)" in Header.tsx.
+// and the "We're Hiring" badge in Header.tsx.
 
 export const metadata: Metadata = {
   title: "Our Team & Personal Trainer Jobs | Sun Functional Movement",

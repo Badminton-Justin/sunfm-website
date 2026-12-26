@@ -45,9 +45,17 @@ export default function Header() {
     { name: "About", hash: "#about" },
   ];
 
-  // Its own page, unlike the anchors above. Drop "(We're Hiring)" once the job
-  // on /team is filled.
+  // Its own page, unlike the anchors above. Drop the badge once the job on
+  // /team is filled.
   const teamLink = { name: "Team (We're Hiring)", href: "/team" };
+  const teamLabel = (
+    <>
+      Team
+      <span className="ml-2 inline-block rounded-full bg-[#FFD140] px-2.5 py-0.5 font-semibold text-[#1a1a1a]">
+        We&apos;re Hiring
+      </span>
+    </>
+  );
 
   const anchorHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
@@ -141,7 +149,7 @@ export default function Header() {
               }
               className={`nav-link text-sm font-medium transition-colors ${isDark ? "text-white/80 hover:text-white" : "text-[#1a1a1a]"}`}
             >
-              {teamLink.name}
+              {teamLabel}
             </Link>
             <a
               href={anchorHref("#apply")}
@@ -234,7 +242,7 @@ export default function Header() {
                   });
                 }}
               >
-                {teamLink.name}
+                {teamLabel}
               </Link>
               <a
                 href={anchorHref("#apply")}
