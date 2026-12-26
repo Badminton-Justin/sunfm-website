@@ -100,7 +100,7 @@ export default async function CoachPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs) }}
       />
       <main className="min-h-screen bg-[#EEEADA]">
-        <TeamHeader backHref="/team" backLabel="Back to Team" />
+        <TeamHeader backHref="/team#coaches" backLabel="Back to Team" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="grid md:grid-cols-2 gap-12 items-start">

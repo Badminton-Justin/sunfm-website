@@ -45,6 +45,10 @@ export default function Header() {
     { name: "About", hash: "#about" },
   ];
 
+  // Its own page, unlike the anchors above. Drop "(We're Hiring)" once the job
+  // on /team is filled.
+  const teamLink = { name: "Team (We're Hiring)", href: "/team" };
+
   const anchorHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
   const handleAnchorClick = (
@@ -108,7 +112,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-8">
             {navLinks.map((link) => (
               <a
                 key={link.name}
@@ -126,6 +130,19 @@ export default function Header() {
                 {link.name}
               </a>
             ))}
+            <Link
+              href={teamLink.href}
+              onClick={() =>
+                trackEvent("nav_click", {
+                  link_text: teamLink.name,
+                  target_section: teamLink.href,
+                  device: "desktop",
+                })
+              }
+              className={`nav-link text-sm font-medium transition-colors ${isDark ? "text-white/80 hover:text-white" : "text-[#1a1a1a]"}`}
+            >
+              {teamLink.name}
+            </Link>
             <a
               href={anchorHref("#apply")}
               onClick={(e) => {
@@ -143,7 +160,7 @@ export default function Header() {
 
           {/* Mobile menu button */}
           <button
-            className="md:hidden p-3"
+            className="lg:hidden p-3"
             onClick={() => {
               const newState = !mobileMenuOpen;
               setMobileMenuOpen(newState);
@@ -185,7 +202,7 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {mobileMenuOpen && (
-          <div className="md:hidden pb-4 mobile-menu-enter">
+          <div className="lg:hidden pb-4 mobile-menu-enter">
             <nav className="flex flex-col gap-4">
               {navLinks.map((link) => (
                 <a
@@ -205,6 +222,20 @@ export default function Header() {
                   {link.name}
                 </a>
               ))}
+              <Link
+                href={teamLink.href}
+                className={`font-medium py-2 ${isDark ? "text-white" : "text-[#1a1a1a]"}`}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  trackEvent("nav_click", {
+                    link_text: teamLink.name,
+                    target_section: teamLink.href,
+                    device: "mobile",
+                  });
+                }}
+              >
+                {teamLink.name}
+              </Link>
               <a
                 href={anchorHref("#apply")}
                 className="btn-primary text-center mt-2"
