@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 
-// Applications from the hiring form on /team. They go out by email only: Close
+// Applications from the hiring form on /apply. They go out by email only: Close
 // and the consultation sheet hold client leads, and applicants aren't leads.
 
 const transporter = nodemailer.createTransport({

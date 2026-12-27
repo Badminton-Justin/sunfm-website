@@ -45,17 +45,14 @@ export default function Header() {
     { name: "About", hash: "#about" },
   ];
 
-  // Its own page, unlike the anchors above. Drop the badge once the job on
-  // /team is filled.
-  const teamLink = { name: "Team (We're Hiring)", href: "/team" };
-  const teamLabel = (
-    <>
-      Team
-      <span className="ml-2 inline-block rounded-full bg-[#FFD140] px-2.5 py-0.5 font-semibold text-[#1a1a1a]">
-        We&apos;re Hiring
-      </span>
-    </>
-  );
+  // Their own pages, unlike the anchors above. Drop the hiring one once the job
+  // on /apply is filled.
+  const pageLinks = [
+    { name: "Team", href: "/team", badge: false },
+    { name: "We're Hiring", href: "/apply", badge: true },
+  ];
+  const badgeClass =
+    "inline-block rounded-full bg-[#FFD140] px-2.5 py-0.5 font-semibold text-[#1a1a1a]";
 
   const anchorHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
@@ -138,19 +135,22 @@ export default function Header() {
                 {link.name}
               </a>
             ))}
-            <Link
-              href={teamLink.href}
-              onClick={() =>
-                trackEvent("nav_click", {
-                  link_text: teamLink.name,
-                  target_section: teamLink.href,
-                  device: "desktop",
-                })
-              }
-              className={`nav-link text-sm font-medium transition-colors ${isDark ? "text-white/80 hover:text-white" : "text-[#1a1a1a]"}`}
-            >
-              {teamLabel}
-            </Link>
+            {pageLinks.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() =>
+                  trackEvent("nav_click", {
+                    link_text: link.name,
+                    target_section: link.href,
+                    device: "desktop",
+                  })
+                }
+                className={`nav-link text-sm font-medium transition-colors ${isDark ? "text-white/80 hover:text-white" : "text-[#1a1a1a]"}`}
+              >
+                {link.badge ? <span className={badgeClass}>{link.name}</span> : link.name}
+              </Link>
+            ))}
             <a
               href={anchorHref("#apply")}
               onClick={(e) => {
@@ -230,20 +230,23 @@ export default function Header() {
                   {link.name}
                 </a>
               ))}
-              <Link
-                href={teamLink.href}
-                className={`font-medium py-2 ${isDark ? "text-white" : "text-[#1a1a1a]"}`}
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  trackEvent("nav_click", {
-                    link_text: teamLink.name,
-                    target_section: teamLink.href,
-                    device: "mobile",
-                  });
-                }}
-              >
-                {teamLabel}
-              </Link>
+              {pageLinks.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={`font-medium py-2 ${isDark ? "text-white" : "text-[#1a1a1a]"}`}
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    trackEvent("nav_click", {
+                      link_text: link.name,
+                      target_section: link.href,
+                      device: "mobile",
+                    });
+                  }}
+                >
+                  {link.badge ? <span className={badgeClass}>{link.name}</span> : link.name}
+                </Link>
+              ))}
               <a
                 href={anchorHref("#apply")}
                 className="btn-primary text-center mt-2"

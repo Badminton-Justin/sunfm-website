@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 export default function MeetTeamLink() {
   return (
     <Link
-      href="/team#coaches"
+      href="/team"
       target="_blank"
       rel="noopener noreferrer"
       className="inline-flex items-center gap-2 text-[#CB4538] font-semibold hover:underline"

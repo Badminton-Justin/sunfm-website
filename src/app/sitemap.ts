@@ -11,6 +11,7 @@ import sitemapDates from "@/lib/sitemap-dates.json";
 // "now" on every fetch, never a constant that someone forgets to bump.
 const HOMEPAGE_LAST_MODIFIED = new Date(sitemapDates.homepage);
 const TEAM_LAST_MODIFIED = new Date(sitemapDates.team);
+const APPLY_LAST_MODIFIED = new Date(sitemapDates.apply);
 const MOVEMENT_SCREEN_LAST_MODIFIED = new Date(sitemapDates.movementScreen);
 const SERVICE_AREAS_LAST_MODIFIED = new Date(sitemapDates.serviceAreas);
 
@@ -44,6 +45,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: baseUrl, lastModified: HOMEPAGE_LAST_MODIFIED, changeFrequency: "weekly", priority: 1 },
     { url: `${baseUrl}/blog`, lastModified: latestPostDate, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/team`, lastModified: TEAM_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${baseUrl}/apply`, lastModified: APPLY_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/tools/movement-screen`, lastModified: MOVEMENT_SCREEN_LAST_MODIFIED, changeFrequency: "monthly", priority: 0.9 },
   ];
 

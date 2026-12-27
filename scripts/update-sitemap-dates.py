@@ -47,6 +47,7 @@ GROUPS = {
         "src/app/*-personal-trainer",
     ],
     "team": ["src/app/team", "src/lib/coaches.ts"],
+    "apply": ["src/app/apply", "src/components/team/CoachApplicationForm.tsx"],
     "movementScreen": ["src/app/tools/movement-screen", "src/lib/movement-screen.ts"],
 }
 
