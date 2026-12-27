@@ -138,6 +138,15 @@ const PRICE_FAQ_QUESTION = "How much does training cost?";
 const PRICE_FAQ_ANSWER_WITH_RANGE =
   "Expect $100–130 per session, depending on how often you train and which package fits. Most of my clients train 2-3 times a week. Your first session is free, and I'll walk you through exact options once I know your schedule and goals.";
 
+const GOALS = [
+  "Build strength and muscle",
+  "Lose weight and feel better",
+  "Fix pain and improve mobility",
+  "Get in shape for the long run",
+  "Return to training after a break",
+  "Figure out where to start",
+];
+
 const VIDEO_TESTIMONIALS = [
   { name: "Marshall", result: "4-year client · Pain-free strength", poster: "Marshall_Edited_Poster.jpg", video: "Marshall_Edited.mp4" },
   { name: "Sneha", result: "Structured health lifestyle", poster: "Sneha_Edited_Poster.jpg", video: "Sneha_Edited.mp4" },
@@ -374,12 +383,22 @@ export default function StartLanding({
   themeKey,
   deferFields = false,
   priceFaqVariant,
+  twoStepVariant,
 }: {
   themeKey?: string;
   deferFields?: boolean;
   priceFaqVariant?: string;
+  twoStepVariant?: string;
 }) {
   const theme = resolveTheme(themeKey);
+  // Experiment "start-two-step-form" (assigned in page.tsx): the two_step
+  // variant asks for the goal first, as buttons, then the contact details.
+  // Step 1 has no form fields, so Meta's autofill has nothing to scroll to and
+  // those visitors don't need the stand-in form.
+  const twoStep = twoStepVariant === "two_step";
+  const [onContactStep, setOnContactStep] = useState(false);
+  const contactStarted = useRef(false);
+  const contactHeadingRef = useRef<HTMLHeadingElement>(null);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -433,6 +452,28 @@ export default function StartLanding({
       window.removeEventListener("pointerup", refocus, true);
     };
   }, [fieldsLive]);
+
+  // Record the exposure with the form the server rendered, so PostHog's
+  // experiment results count each visitor under the version they saw.
+  useEffect(() => {
+    if (!twoStepVariant || !posthog.__loaded) return;
+    posthog.register({ "$feature/start-two-step-form": twoStepVariant });
+    posthog.capture("$feature_flag_called", {
+      $feature_flag: "start-two-step-form",
+      $feature_flag_response: twoStepVariant,
+    });
+  }, [twoStepVariant]);
+
+  // Moving to step 2 takes focus to its heading for screen readers, and brings
+  // the top of the form back if picking a lower button had scrolled past it.
+  useEffect(() => {
+    if (!onContactStep) return;
+    contactHeadingRef.current?.focus({ preventScroll: true });
+    const form = document.getElementById("start-form");
+    if (form && form.getBoundingClientRect().top < 0) {
+      form.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [onContactStep]);
 
   useEffect(() => {
     attributionRef.current = captureAttribution();
@@ -533,9 +574,27 @@ export default function StartLanding({
     trackEvent("form_start", { first_field: fieldName, page_source: "start_page" });
   };
 
+  // The visitor reached for a contact field. form_start isn't comparable
+  // between the two form versions (one tap on a goal button counts), so this
+  // is the like-for-like measure of starting on name, email or phone.
+  const markContactStart = (fieldName: string) => {
+    if (contactStarted.current || fieldName === "goal") return;
+    contactStarted.current = true;
+    trackEvent("form_contact_start", { first_field: fieldName, page_source: "start_page" });
+  };
+
+  const pickGoal = (goal: string) => {
+    markFormStart("goal");
+    trackEvent("form_field_complete", { field_name: "goal", page_source: "start_page" });
+    setFormData((prev) => ({ ...prev, goal }));
+    setFieldsLive(true);
+    setOnContactStep(true);
+  };
+
   const handleFieldFocus = (fieldName: string) => {
     if (focusFromButton) return;
     markFormStart(fieldName);
+    markContactStart(fieldName);
   };
 
   const handleFieldBlur = (fieldName: string, value: string) => {
@@ -549,6 +608,7 @@ export default function StartLanding({
   ) => {
     const { name, value } = e.target;
     markFormStart(name);
+    markContactStart(name);
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
@@ -750,10 +810,50 @@ export default function StartLanding({
                 </div>
               ) : (
                 <>
-                  <h2 className="text-2xl font-bold text-[#1a1a1a] mb-1">Request your free consultation</h2>
-                  <p className="text-sm text-gray-500 mb-6"><strong className="text-[#CB4538]">Your first session is free.</strong> You get a movement screen and a plan. Sign up by {getRollingPromoDeadline()} for a free home workout set.</p>
+                  {twoStep && (
+                    <p className="text-sm text-gray-500 mb-1">Step {onContactStep ? 2 : 1} of 2</p>
+                  )}
+                  {twoStep && onContactStep ? (
+                    <>
+                      <h2 ref={contactHeadingRef} tabIndex={-1} className="text-2xl font-bold text-[#1a1a1a] mb-1 focus:outline-none">
+                        Where should Jeff reach you?
+                      </h2>
+                      <p className="text-sm text-gray-500 mb-4">
+                        Your goal: <strong className="text-[#1a1a1a]">{formData.goal}</strong>{" "}
+                        <button
+                          type="button"
+                          onClick={() => setOnContactStep(false)}
+                          className="inline-flex items-center min-h-11 px-1.5 -mx-1.5 -my-3 text-[#CB4538] underline"
+                        >
+                          Change
+                        </button>
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <h2 className="text-2xl font-bold text-[#1a1a1a] mb-1">
+                        {twoStep ? "What do you want help with?" : "Request your free consultation"}
+                      </h2>
+                      <p className="text-sm text-gray-500 mb-6"><strong className="text-[#CB4538]">Your first session is free.</strong> You get a movement screen and a plan. Sign up by {getRollingPromoDeadline()} for a free home workout set.</p>
+                    </>
+                  )}
 
-                  {!fieldsLive ? (
+                  {twoStep && !onContactStep ? (
+                    <div className="space-y-2.5">
+                      {GOALS.map((goal) => (
+                        <button
+                          key={goal}
+                          type="button"
+                          onClick={() => pickGoal(goal)}
+                          className={`w-full min-h-12 px-4 py-3 text-left font-medium text-[#1a1a1a] rounded-lg border transition-colors hover:border-[#CB4538] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#CB4538]/40 ${
+                            formData.goal === goal ? "border-[#CB4538] bg-[#CB4538]/5" : "border-gray-300 bg-white"
+                          }`}
+                        >
+                          {goal}
+                        </button>
+                      ))}
+                    </div>
+                  ) : !fieldsLive ? (
                     <FormPreview inputClasses={inputClasses} onActivate={activateFields} />
                   ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
@@ -816,6 +916,7 @@ export default function StartLanding({
                       />
                     </div>
 
+                    {!twoStep && (
                     <div>
                       <label htmlFor="goal" className="block text-sm font-medium text-gray-700 mb-1.5">
                         What&apos;s your main goal?
@@ -840,14 +941,12 @@ export default function StartLanding({
                         }}
                       >
                         <option value="">Pick one</option>
-                        <option value="Build strength and muscle">Build strength and muscle</option>
-                        <option value="Lose weight and feel better">Lose weight and feel better</option>
-                        <option value="Fix pain and improve mobility">Fix pain and improve mobility</option>
-                        <option value="Get in shape for the long run">Get in shape for the long run</option>
-                        <option value="Return to training after a break">Return to training after a break</option>
-                        <option value="Figure out where to start">Figure out where to start</option>
+                        {GOALS.map((goal) => (
+                          <option key={goal} value={goal}>{goal}</option>
+                        ))}
                       </select>
                     </div>
+                    )}
 
                     <div>
                       {/* A2P 10DLC: optional and unchecked — texting consent
