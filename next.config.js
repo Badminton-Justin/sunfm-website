@@ -71,6 +71,14 @@ const nextConfig = {
       },
     ],
   },
+  // Coach profile URLs dropped full last names (2026-12-30).
+  async redirects() {
+    return [
+      { source: "/team/alan-morett", destination: "/team/alan-m", permanent: true },
+      { source: "/team/robert-zaharia", destination: "/team/robert-z", permanent: true },
+      { source: "/team/elliott-coquia", destination: "/team/elliott-c", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
